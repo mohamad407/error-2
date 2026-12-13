@@ -80,6 +80,27 @@ body.po #fin,body.po #acts{opacity:0!important}
 #enter{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity 1.2s;pointer-events:none;white-space:nowrap}
 #enter.on{opacity:1;pointer-events:auto}
 #skip{position:absolute;top:14px;left:14px;background:rgba(4,4,15,.5);border:1px solid rgba(227,201,138,.5);color:var(--gold);font-family:var(--serif);font-size:1.1rem;font-style:italic;padding:6px 16px;border-radius:999px;cursor:pointer}
+.blk{display:flex;flex-direction:column;align-items:center}
+#lock h1{font-size:clamp(2.2rem,7vw,3.6rem);max-width:900px}
+.cd{display:flex;gap:10px;margin:26px 0 14px;justify-content:center}
+.u{display:flex;flex-direction:column;align-items:center;width:76px}
+.rg{position:relative;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(4,4,15,.65),rgba(4,4,15,.3));box-shadow:0 0 24px rgba(227,201,138,.18)}
+.rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rg circle{fill:none;stroke-width:3.2}
+.rg .bg{stroke:rgba(227,201,138,.2)}
+.rg .fg{stroke:#f0dca0;stroke-linecap:round;stroke-dasharray:226.2;stroke-dashoffset:226.2;transition:stroke-dashoffset .95s linear;filter:drop-shadow(0 0 5px #e3c98a)}
+.rg b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff3cf;font-weight:600;font-variant-numeric:tabular-nums}
+.roll{animation:roll .45s ease-out}
+@keyframes roll{from{transform:translateY(-45%);opacity:0}to{transform:none;opacity:1}}
+.u span{font-size:1rem;font-style:italic;margin-top:6px;color:var(--gold)}
+.shim{background:linear-gradient(90deg,#e3c98a,#fff7d6,#e3c98a,#fff7d6,#e3c98a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 14px rgba(227,201,138,.55));animation:shm 6s linear infinite}
+@keyframes shm{to{background-position:-300% 0}}
+.lm{min-height:2.2em;transition:opacity .8s}
+.tp{font-style:italic;font-size:1.15rem;color:var(--gold);margin-top:8px;animation:tpp 2.4s ease-in-out infinite}
+@keyframes tpp{50%{opacity:.55}}
+.spk{position:fixed;z-index:12;font-size:1.5rem;pointer-events:none;animation:spk 1.6s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes spk{to{transform:translate(-50%,-190%) scale(1.5);opacity:0}}
+#lskip{pointer-events:auto;margin-top:22px;background:rgba(4,4,15,.5);border:1px solid rgba(227,201,138,.5);color:var(--gold);font-family:var(--serif);font-size:1.15rem;font-style:italic;padding:7px 22px;border-radius:999px;cursor:pointer}
 #err{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#400;color:#fff;font:14px monospace;padding:10px;display:none}
 </style>
 </head>
@@ -95,9 +116,18 @@ body.po #fin,body.po #acts{opacity:0!important}
 <div id="gal" class="pane"><div class="in" style="max-width:900px"><h2>Our photos</h2><p class="sm" id="gsm">Drag to spin the memories.</p><div class="stage" id="gst"><div class="ring" id="gring"></div></div><button class="btn" data-close="gal">Back</button></div></div>
 <div id="cine"><video id="vbg" src="intro.mp4" muted playsinline preload="auto" aria-hidden="true"></video><video id="vid" src="intro.mp4" muted playsinline preload="auto"></video><p class="cl" id="c1"></p><button id="skip">Skip ›</button><button class="btn" id="enter">Enter the universe</button></div>
 <div id="intro" class="ui">
-  <h1>Prithika's Universe</h1>
-  <p>A galaxy, a heart, and five worlds made just for you.</p>
-  <button class="btn" id="go">Begin the journey</button>
+  <div id="lock" class="blk" style="display:none">
+    <h1 class="shim">Something special is coming for Prithika</h1>
+    <p class="lm" id="lmsg">It opens on February 13 at 12:00 AM.</p>
+    <div class="cd"><div class="u"><div class="rg"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="r0" cx="40" cy="40" r="36"/></svg><b id="n0">0</b></div><span>days</span></div><div class="u"><div class="rg"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="r1" cx="40" cy="40" r="36"/></svg><b id="n1">0</b></div><span>hours</span></div><div class="u"><div class="rg"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="r2" cx="40" cy="40" r="36"/></svg><b id="n2">0</b></div><span>min</span></div><div class="u"><div class="rg"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="r3" cx="40" cy="40" r="36"/></svg><b id="n3">0</b></div><span>sec</span></div></div>
+    <p class="tp" id="tp">Tap the sky to send a spark ✦</p>
+    <button id="lskip">Skip ›</button>
+  </div>
+  <div id="open" class="blk">
+    <h1>Prithika's Universe</h1>
+    <p>A galaxy, a heart, and five worlds made just for you.</p>
+    <button class="btn" id="go">Begin the journey</button>
+  </div>
 </div>
 <button id="mus" aria-label="Toggle music">♪</button>
 <div id="err"></div>
@@ -227,6 +257,28 @@ function nt(f,at,d){var o=AC.createOscillator(),g=AC.createGain();o.type='triang
 function tune(){var at=AC.currentTime+.1;M.forEach(function(q){nt(N[q[0]],at,q[1]*.5);at+=q[1]*.5});tm=setTimeout(tune,(at-AC.currentTime+2)*1000)}
 function music(v){try{if(v){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();tune()}else{clearTimeout(tm);AC&&AC.suspend()}on=v;$('mus').style.opacity=v?1:.5}catch(e){}}
 $('mus').onclick=function(){music(!on)};
+// ---- Birthday lock: the site opens on Feb 13, 2027 at 12:00 AM India time ----
+// To change the date, edit UNLOCK. Set SHOW_SKIP=false before you send it so she can't skip the countdown.
+// Add ?preview to the end of the link to open it early yourself.
+var UNLOCK=new Date('2027-02-13T00:00:00+05:30').getTime(),LSTART=new Date('2026-12-13T00:00:00+05:30').getTime(),SHOW_SKIP=true,lockOn=false,prevF=[0,0,0,0];
+function showOpen(fx){lockOn=false;$('lock').style.display='none';$('open').style.display='flex';if(fx)shower(8,44)}
+function setN(i,v,frac){var n=$('n'+i);if(n.textContent!=v){n.textContent=v;n.classList.remove('roll');void n.offsetWidth;n.classList.add('roll')}
+ var r=$('r'+i),off=226.2*(1-Math.max(0,Math.min(1,frac)));if(frac<prevF[i]){r.style.transition='none';r.style.strokeDashoffset=off;void r.getBoundingClientRect();r.style.transition=''}else r.style.strokeDashoffset=off;prevF[i]=frac}
+function pad(x){return x<10?'0'+x:''+x}
+function tickLock(){var d=UNLOCK-Date.now();if(d<=0){showOpen(true);return}
+ var S=Math.floor(d/1000),dd=Math.floor(S/86400),hh=Math.floor(S%86400/3600),mm=Math.floor(S%3600/60),ss=S%60;
+ setN(0,dd,1-d/(UNLOCK-LSTART));setN(1,pad(hh),hh/24);setN(2,pad(mm),mm/60);setN(3,pad(ss),ss/60);setTimeout(tickLock,1000)}
+var MSG=['It opens on February 13 at 12:00 AM.','Made with a lot of care, just for you.','A whole universe is waiting…','Good things are worth the wait ✦'],mi=0;
+setInterval(function(){if(!lockOn)return;var m=$('lmsg');m.style.opacity=0;setTimeout(function(){mi=(mi+1)%MSG.length;m.textContent=MSG[mi];m.style.opacity=1},800)},4500);
+// Tap the sky -> a 3D firework appears where she taps
+var spN=0,dnX=0,dnY=0;rd.addEventListener('pointerdown',function(e){dnX=e.clientX;dnY=e.clientY});
+rd.addEventListener('pointerup',function(e){if(!lockOn||Math.hypot(e.clientX-dnX,e.clientY-dnY)>10)return;
+ var v=new V(e.clientX/W*2-1,-(e.clientY/H*2-1),.5).unproject(cam).sub(cam.position).normalize();burst(cam.position.clone().add(v.multiplyScalar(70)),Math.random()*5|0);
+ var sp=document.createElement('span');sp.className='spk';sp.textContent=['✦','✨','💛','🌸'][spN%4];sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';document.body.appendChild(sp);setTimeout(function(){sp.remove()},1700);
+ spN++;$('tp').textContent=spN<5?'✦ '+spN+' spark'+(spN>1?'s':'')+' sent':spN<12?'Keep going… the sky is listening ✦':'You are making the whole sky sparkle ✦'});
+if(Date.now()<UNLOCK&&!/preview/.test(location.search)){lockOn=true;$('open').style.display='none';$('lock').style.display='flex';if(!SHOW_SKIP)$('lskip').style.display='none';tickLock()}
+$('lskip').onclick=function(){showOpen()};
+
 // Opening cinematic (intro.mp4). If it can't play, we go straight to the 3D universe.
 var entered=false,vid=$('vid');
 function enter(){if(entered)return;entered=true;$('cine').classList.remove('show');setTimeout(function(){$('cine').style.display='none';try{vid.pause();$('vbg').pause()}catch(e){}},1600);shower(4,40);dyaw=0;setTimeout(function(){go(0)},1000)}
