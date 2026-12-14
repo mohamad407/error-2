@@ -199,25 +199,49 @@ function shower(n,sp,at){for(var i=0;i<n;i++)setTimeout(function(){var c=at?at.c
 function updFW(){FW=FW.filter(function(f){f.l++;var a=f.o.geometry.attributes.position;for(var i=0;i<f.v.length;i++){f.v[i].y-=.004;a.setXYZ(i,a.getX(i)+f.v[i].x,a.getY(i)+f.v[i].y,a.getZ(i)+f.v[i].z)}a.needsUpdate=true;f.o.material.opacity=Math.max(0,1-f.l/110);
  if(f.l>110){scene.remove(f.o);f.o.geometry.dispose();return false}return true})}
 
-// Her name written in stars (appears at the finale, always facing the camera)
-scene.add(cam);var nameG=null,nameT0=0,ND,NS,NL,NLm;
+// Her name in stars: it forms, travels one full round around the heart, then the stars rearrange into a quote.
+// Change the quote here:
+var QUOTE='May every star in the sky wish you a happy birthday.';
+scene.add(cam);var NM=null,NT=0,quoteBurst=false;
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-function showName(){if(nameG)return;nameT0=-1;var go=function(){buildName()};if(document.fonts&&document.fonts.load){document.fonts.load('600 100px "Cormorant Garamond"').then(go,go);setTimeout(go,1200)}else go()}
-function buildName(){if(nameG)return;var CW=900,CH=260,c=document.createElement('canvas');c.width=CW;c.height=CH;var g=c.getContext('2d');g.fillStyle='#fff';g.font='600 210px "Cormorant Garamond",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Prithika',CW/2,140);
- var d=g.getImageData(0,0,CW,CH).data;function pts(st){var a=[];for(var y=0;y<CH;y+=st)for(var x=0;x<CW;x+=st)if(d[(y*CW+x)*4+3]>128)a.push([x,y]);return a}
- var dn=pts(5),sp=pts(13),minx=1e9,maxx=0,miny=1e9,maxy=0;dn.forEach(function(q){minx=Math.min(minx,q[0]);maxx=Math.max(maxx,q[0]);miny=Math.min(miny,q[1]);maxy=Math.max(maxy,q[1])});
- var Z=30,visH=2*Z*Math.tan(cam.fov*Math.PI/360),visW=visH*cam.aspect,u=Math.min(26,visW*.88)/(maxx-minx),cx=(minx+maxx)/2,cy=(miny+maxy)/2;
- function mk(arr,size,map,op){var n=arr.length,tg=new Float32Array(n*3),st=new Float32Array(n*3),cur=new Float32Array(n*3),dl=new Float32Array(n);
-  arr.forEach(function(q,i){tg.set([(q[0]-cx)*u,-(q[1]-cy)*u,(Math.random()-.5)*.5],i*3);st.set([(Math.random()-.5)*80,(Math.random()-.5)*55,(Math.random()-.5)*30],i*3);dl[i]=(q[0]-minx)/(maxx-minx)*1.6+Math.random()*.4});
-  cur.set(st);var gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(cur,3));
-  var o=new THREE.Points(gm,new THREE.PointsMaterial({size:size,map:map,color:0xffe9b0,transparent:true,opacity:op,depthWrite:false,blending:ADD}));return{o:o,tg:tg,st:st,cur:cur,dl:dl,n:n}}
- ND=mk(dn,.4,tDot,.95);NS=mk(sp,1.9,tGlow,1);
- var lp=[],th=1.8*13*u;for(var i=0;i<sp.length;i++)for(var j=i+1;j<sp.length;j++){var dx=NS.tg[i*3]-NS.tg[j*3],dy=NS.tg[i*3+1]-NS.tg[j*3+1];if(dx*dx+dy*dy<th*th)lp.push(NS.tg[i*3],NS.tg[i*3+1],0,NS.tg[j*3],NS.tg[j*3+1],0)}
- var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));NLm=new THREE.LineBasicMaterial({color:0xf0dca0,transparent:true,opacity:0,depthWrite:false,blending:ADD});NL=new THREE.LineSegments(lg,NLm);
- nameG=new THREE.Group();nameG.add(ND.o,NS.o,NL);nameG.position.set(0,-visH*(cam.aspect<1?.17:.22),-Z);cam.add(nameG);nameT0=clock.getElapsedTime();shower(6,40)}
-function updName(t){if(!nameG)return;var e=t-nameT0;
- if(e<4.6)[ND,NS].forEach(function(S){for(var i=0;i<S.n;i++){var k=1-Math.pow(1-clamp((e-S.dl[i])/2.2,0,1),3);for(var j=0;j<3;j++){var q=i*3+j;S.cur[q]=S.st[q]+(S.tg[q]-S.st[q])*k}}S.o.geometry.attributes.position.needsUpdate=true});
- NLm.opacity=clamp((e-3.2)/1.6,0,1)*.5;NS.o.material.size=1.8+.35*Math.sin(t*3)}
+function ease(p){return 1-Math.pow(1-p,3)}
+function eio(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+function showName(){if(NM)return;var go=function(){buildName()};if(document.fonts&&document.fonts.load){document.fonts.load('600 100px "Cormorant Garamond"').then(go,go);document.fonts.load('italic 600 100px "Cormorant Garamond"');setTimeout(go,1300)}else go()}
+function wrapT(text,font,maxW){var g=document.createElement('canvas').getContext('2d');g.font=font;var ls=[],cur='';text.split(' ').forEach(function(x){var t=cur?cur+' '+x:x;if(g.measureText(t).width>maxW&&cur){ls.push(cur);cur=x}else cur=t});ls.push(cur);return ls}
+function layout(lines,font,CW,lh,capD,stroke){var CH=lines.length*lh+80,c=document.createElement('canvas');c.width=CW;c.height=CH;var g=c.getContext('2d');g.fillStyle='#fff';g.font=font;g.textAlign='center';g.textBaseline='middle';
+ lines.forEach(function(t,i){g.fillText(t,CW/2,40+lh*(i+.5));if(stroke){g.strokeStyle='#fff';g.lineWidth=stroke;g.lineJoin='round';g.strokeText(t,CW/2,40+lh*(i+.5))}});var d=g.getImageData(0,0,CW,CH).data;
+ function pts(st){var a=[];for(var y=0;y<CH;y+=st)for(var x=0;x<CW;x+=st){var X=x|0,Y=y|0;if(d[(Y*CW+X)*4+3]>128)a.push([X,Y])}return a}
+ var st=5,dn=pts(st);while(dn.length>capD){st+=.5;dn=pts(st)}var ss=st*2.6,sp=pts(ss),mx=1e9,Mx=0,my=1e9,My=0;
+ dn.forEach(function(q){mx=Math.min(mx,q[0]);Mx=Math.max(Mx,q[0]);my=Math.min(my,q[1]);My=Math.max(My,q[1])});return{dn:dn,sp:sp,ss:ss,minx:mx,maxx:Mx,miny:my,maxy:My}}
+function conv(list,L,u,n){var tx=new Float32Array(n),ty=new Float32Array(n),cx=(L.minx+L.maxx)/2,cy=(L.miny+L.maxy)/2;list.sort(function(a,b){return a[0]-b[0]});
+ for(var i=0;i<n;i++){if(i<list.length){tx[i]=(list[i][0]-cx)*u;ty[i]=-(list[i][1]-cy)*u}else{tx[i]=(Math.random()-.5)*(L.maxx-L.minx)*1.15*u;ty[i]=(Math.random()-.5)*(L.maxy-L.miny)*1.3*u}}return{tx:tx,ty:ty,nv:Math.min(n,list.length)}}
+function buildName(){if(NM)return;var port=cam.aspect<1,qf='italic 600 80px "Cormorant Garamond",Georgia,serif';
+ var A=layout(['Prithika'],'600 210px "Cormorant Garamond",Georgia,serif',900,240,1e9),B=layout(wrapT(QUOTE,qf,port?640:900),qf,1000,104,A.dn.length,3.5);
+ while(B.sp.length>A.sp.length){B.ss*=1.45;B.sp=B.sp.filter(function(_,i){return i%2===0||B.sp.length<=A.sp.length})}
+ var Z=30,visH=2*Z*Math.tan(cam.fov*Math.PI/360),visW=visH*cam.aspect,uA=Math.min(24,visW*.88)/(A.maxx-A.minx),uB=Math.min(Math.min(24,visW*.9)/(B.maxx-B.minx),visH*.3/(B.maxy-B.miny)),yF=-visH*(port?.17:.22);
+ function mk(la,lb,size,map,op){var n=la.length,a=conv(la,A,uA,n),b=conv(lb,B,uB,n),f=new Float32Array(n*3),cur=new Float32Array(n*3),dl=new Float32Array(n);
+  for(var i=0;i<n;i++){f.set([(Math.random()-.5)*80,(Math.random()-.5)*55,-Z+(Math.random()-.5)*30],i*3);dl[i]=i/n*1.6+Math.random()*.4}cur.set(f);
+  var gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(cur,3));
+  var o=new THREE.Points(gm,new THREE.PointsMaterial({size:size,map:map,color:0xffe9b0,transparent:true,opacity:op,depthWrite:false,depthTest:false,blending:ADD}));o.frustumCulled=false;o.renderOrder=10;cam.add(o);
+  return{o:o,n:n,ax:a.tx,ay:a.ty,bx:b.tx,by:b.ty,nvB:b.nv,f:f,cur:cur,dl:dl}}
+ var D=mk(A.dn,B.dn,.4,tDot,.95),S=mk(A.sp,B.sp,1.9,tGlow,1);
+ function pairs(ax,ay,nv,th){var r=[];for(var i=0;i<nv;i++)for(var j=i+1;j<nv;j++){var dx=ax[i]-ax[j],dy=ay[i]-ay[j];if(dx*dx+dy*dy<th*th)r.push(i,j)}return r}
+ var pA=pairs(S.ax,S.ay,S.n,1.8*A.ss*uA),pB=pairs(S.bx,S.by,S.nvB,1.8*B.ss*uB),lp=new Float32Array(Math.max(pA.length,pB.length)*3);
+ var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
+ var L=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xf0dca0,transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:ADD}));L.frustumCulled=false;L.renderOrder=10;cam.add(L);
+ NM={D:D,S:S,L:L,lp:lp,pA:pA,pB:pB,yF:yF,Z:Z};NT=clock.getElapsedTime();shower(6,40)}
+function updName(t){if(!NM)return;var e=t-NT,Dh=cam.position.length(),Rr=17,T2=6.5,T3=8.9,T4=16.9,sp=e<T3?0:6.2832*eio(clamp((e-T3)/8,0,1));
+ [NM.D,NM.S].forEach(function(S){var c=S.cur;for(var i=0;i<S.n;i++){var q=i*3,x,y,z,a=S.ax[i]/Rr,fx=S.ax[i],fy=S.ay[i]+NM.yF,fz=-NM.Z;
+  if(e<T2){var k=ease(clamp((e-S.dl[i])/2.2,0,1));x=S.f[q]+(fx-S.f[q])*k;y=S.f[q+1]+(fy-S.f[q+1])*k;z=S.f[q+2]+(fz-S.f[q+2])*k}
+  else{var ra=a+sp,rx=Rr*Math.sin(ra),ry=S.ay[i],rz=-Dh+Rr*Math.cos(ra);
+   if(e<T3){var k2=ease(clamp((e-T2-S.dl[i]*.3)/1.6,0,1));x=fx+(rx-fx)*k2;y=fy+(ry-fy)*k2;z=fz+(rz-fz)*k2}
+   else if(e<T4){x=rx;y=ry;z=rz}
+   else{var k3=ease(clamp((e-T4-S.dl[i]*.9)/1.6,0,1)),by=S.by[i]+NM.yF;x=rx+(S.bx[i]-rx)*k3;y=ry+(by-ry)*k3;z=rz+(fz-rz)*k3}}
+  c[q]=x;c[q+1]=y;c[q+2]=z}S.o.geometry.attributes.position.needsUpdate=true});
+ var P=e>T4+1.2?NM.pB:NM.pA,lp=NM.lp,cs=NM.S.cur;for(var m=0;m<P.length;m+=2){var i=P[m]*3,j=P[m+1]*3,o=m*3;lp[o]=cs[i];lp[o+1]=cs[i+1];lp[o+2]=cs[i+2];lp[o+3]=cs[j];lp[o+4]=cs[j+1];lp[o+5]=cs[j+2]}
+ NM.L.geometry.setDrawRange(0,P.length);NM.L.geometry.attributes.position.needsUpdate=true;
+ NM.L.material.opacity=(e>T4?.3:.5)*(e<3.2?0:e<T4?clamp((e-3.2)/1.6,0,1):e<T4+1.2?1-(e-T4)/1.2:e<T4+2.8?0:clamp((e-T4-2.8)/1.5,0,1));
+ NM.S.o.material.size=1.8+.35*Math.sin(t*3);}
 // Camera rig: always follows a focus + offset, user can drag to orbit
 var cp=new V(0,40,95),cl=new V(0,0,0),par=new THREE.Vector2(),pt=new THREE.Vector2(),yaw=0,dyaw=.0012,drag=false,lx=0,idx=-1,mode='intro',card=null,T0=0;
 var rd=rend.domElement;
@@ -234,7 +258,7 @@ function go(i){idx=i;mode='fly';card=null;$('cap').classList.remove('show');
 $('cn').onclick=function(){if(mode!=='card')return;go(idx+1)};
 function finale(){mode='fin';dyaw=.004;hint();var t=$('title'),txt='Happy Birthday, Prithika';t.textContent='';t.setAttribute('aria-label',txt);
  txt.split(' ').forEach(function(w,wi,a){var wr=document.createElement('span');wr.style.cssText='display:inline-block';w.split('').forEach(function(ch,i){var s=document.createElement('span');s.textContent=ch;s.style.animationDelay=((wi*8+i)*.08)+'s';wr.appendChild(s)});t.appendChild(wr);if(wi<a.length-1)t.appendChild(document.createTextNode(' '))});
- $('fin').classList.add('show');setTimeout(showName,1500);shower(12,50);setInterval(function(){shower(2,50)},5000);setTimeout(function(){$('acts').classList.add('show')},3500)}
+ $('fin').classList.add('show');setTimeout(showName,1500);shower(8,50);setInterval(function(){if(!NM||clock.getElapsedTime()-NT<16)shower(1,50)},6000);setTimeout(function(){$('acts').classList.add('show')},3500)}
 
 function pane(id,on){$(id).classList[on?'add':'remove']('show');document.body.classList.toggle('po',!!on)}
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){pane(b.dataset.close,0);galOn=false}});
