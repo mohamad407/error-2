@@ -101,6 +101,10 @@ body.po #fin,body.po #acts{opacity:0!important}
 .spk{position:fixed;z-index:12;font-size:1.5rem;pointer-events:none;animation:spk 1.6s ease-out forwards;transform:translate(-50%,-50%)}
 @keyframes spk{to{transform:translate(-50%,-190%) scale(1.5);opacity:0}}
 #lskip{pointer-events:auto;margin-top:22px;background:rgba(4,4,15,.5);border:1px solid rgba(227,201,138,.5);color:var(--gold);font-family:var(--serif);font-size:1.15rem;font-style:italic;padding:7px 22px;border-radius:999px;cursor:pointer}
+#qt{position:fixed;z-index:5;left:50%;top:71%;transform:translate(-50%,-50%);width:min(92vw,760px);text-align:center;padding:26px 22px;font-style:italic;font-weight:600;font-size:clamp(1.7rem,5.6vw,2.7rem);line-height:1.25;color:#fff3cf;text-shadow:0 2px 16px #000,0 0 28px rgba(227,201,138,.65);background:radial-gradient(ellipse at center,rgba(4,4,15,.8) 0,rgba(4,4,15,.55) 55%,rgba(4,4,15,0) 78%);opacity:0;transition:opacity 2.2s;pointer-events:none}
+#qt.show{opacity:1}
+@media(max-aspect-ratio:1/1){#qt{top:66%}}
+body.po #qt{opacity:0!important}
 #err{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#400;color:#fff;font:14px monospace;padding:10px;display:none}
 </style>
 </head>
@@ -108,6 +112,7 @@ body.po #fin,body.po #acts{opacity:0!important}
 <p id="hint" class="ui"></p>
 <div id="cap" class="ui"><div class="in"><h3 id="ct"></h3><p id="cp"></p><button class="btn" id="cn">Continue</button></div></div>
 <div id="fin" class="ui"><h1 id="title">Happy Birthday, Prithika</h1></div>
+<p id="qt"></p>
 <div id="acts" class="ui"><button class="btn" id="bw">Make a wish</button><button class="btn" id="bg">Open your gift</button><button class="btn" id="bp">Our photos</button><button class="btn" id="again">Replay</button></div>
 <div id="wish" class="pane"><div class="in"><h2>Make a wish</h2><button class="tap" id="cakeb" aria-label="Blow out the candles"><svg width="220" height="200" viewBox="0 0 220 210"><path class="flame" d="M70 40c-9-12 0-22 0-30 9 8 9 20 0 30z" fill="#ffb938"/><path class="flame" d="M110 32c-9-12 0-22 0-30 9 8 9 20 0 30z" fill="#ffb938"/><path class="flame" d="M150 40c-9-12 0-22 0-30 9 8 9 20 0 30z" fill="#ffb938"/><rect x="66" y="44" width="8" height="40" fill="#e3c98a"/><rect x="106" y="36" width="8" height="48" fill="#e3c98a"/><rect x="146" y="44" width="8" height="40" fill="#e3c98a"/><rect x="30" y="84" width="160" height="50" rx="6" fill="#ecd9d0" stroke="#b8934a" stroke-width="2"/><path d="M30 100q20 14 40 0t40 0 40 0 40 0" fill="none" stroke="#b8934a" stroke-width="2"/><rect x="14" y="134" width="192" height="56" rx="6" fill="#3b0f1e" stroke="#b8934a" stroke-width="2"/><path d="M14 152q24 14 48 0t48 0 48 0 48 0" fill="none" stroke="#e3c98a" stroke-width="2"/></svg></button><p class="sm" id="wtxt">Tap the cake to blow out the candles.</p><button class="btn" data-close="wish">Back</button></div></div>
 <div id="gift" class="pane"><div class="in"><h2>A gift for you</h2><button class="tap" id="giftb" aria-label="Open the gift"><svg id="gsvg" width="200" height="200" viewBox="0 0 200 200"><circle class="glow" cx="100" cy="110" r="90" fill="#e3c98a" opacity=".25"/><rect x="30" y="95" width="140" height="95" fill="#b8934a" stroke="#e3c98a" stroke-width="2"/><rect x="92" y="95" width="16" height="95" fill="#3b0f1e"/><g class="lid"><rect x="20" y="65" width="160" height="32" fill="#e3c98a" stroke="#b8934a" stroke-width="2"/><rect x="92" y="65" width="16" height="32" fill="#3b0f1e"/><path d="M100 65c-30-35-55-5-30 0zM100 65c30-35 55-5 30 0z" fill="none" stroke="#3b0f1e" stroke-width="5"/></g></svg></button><p class="sm" id="gtxt">Tap the gift to open it.</p>
@@ -241,7 +246,8 @@ function updName(t){if(!NM)return;var e=t-NT,Dh=cam.position.length(),Rr=17,T2=6
  var P=e>T4+1.2?NM.pB:NM.pA,lp=NM.lp,cs=NM.S.cur;for(var m=0;m<P.length;m+=2){var i=P[m]*3,j=P[m+1]*3,o=m*3;lp[o]=cs[i];lp[o+1]=cs[i+1];lp[o+2]=cs[i+2];lp[o+3]=cs[j];lp[o+4]=cs[j+1];lp[o+5]=cs[j+2]}
  NM.L.geometry.setDrawRange(0,P.length);NM.L.geometry.attributes.position.needsUpdate=true;
  NM.L.material.opacity=(e>T4?.3:.5)*(e<3.2?0:e<T4?clamp((e-3.2)/1.6,0,1):e<T4+1.2?1-(e-T4)/1.2:e<T4+2.8?0:clamp((e-T4-2.8)/1.5,0,1));
- NM.S.o.material.size=1.8+.35*Math.sin(t*3);}
+ NM.S.o.material.size=1.8+.35*Math.sin(t*3);
+ var qf=clamp((e-T4-3.2)/1.8,0,1);if(qf>0){if(!$('qt').classList.contains('show'))$('qt').classList.add('show');NM.D.o.material.opacity=.95-.85*qf;NM.S.o.material.opacity=1-.85*qf;NM.L.material.opacity*=1-.6*qf;galaxy.material.opacity=1-.7*qf}}
 // Camera rig: always follows a focus + offset, user can drag to orbit
 var cp=new V(0,40,95),cl=new V(0,0,0),par=new THREE.Vector2(),pt=new THREE.Vector2(),yaw=0,dyaw=.0012,drag=false,lx=0,idx=-1,mode='intro',card=null,T0=0;
 var rd=rend.domElement;
@@ -258,7 +264,7 @@ function go(i){idx=i;mode='fly';card=null;$('cap').classList.remove('show');
 $('cn').onclick=function(){if(mode!=='card')return;go(idx+1)};
 function finale(){mode='fin';dyaw=.004;hint();var t=$('title'),txt='Happy Birthday, Prithika';t.textContent='';t.setAttribute('aria-label',txt);
  txt.split(' ').forEach(function(w,wi,a){var wr=document.createElement('span');wr.style.cssText='display:inline-block';w.split('').forEach(function(ch,i){var s=document.createElement('span');s.textContent=ch;s.style.animationDelay=((wi*8+i)*.08)+'s';wr.appendChild(s)});t.appendChild(wr);if(wi<a.length-1)t.appendChild(document.createTextNode(' '))});
- $('fin').classList.add('show');setTimeout(showName,1500);shower(8,50);setInterval(function(){if(!NM||clock.getElapsedTime()-NT<16)shower(1,50)},6000);setTimeout(function(){$('acts').classList.add('show')},3500)}
+ $('qt').textContent=QUOTE;$('fin').classList.add('show');setTimeout(showName,1500);shower(8,50);setInterval(function(){if(!NM||clock.getElapsedTime()-NT<16)shower(1,50)},6000);setTimeout(function(){$('acts').classList.add('show')},3500)}
 
 function pane(id,on){$(id).classList[on?'add':'remove']('show');document.body.classList.toggle('po',!!on)}
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){pane(b.dataset.close,0);galOn=false}});
