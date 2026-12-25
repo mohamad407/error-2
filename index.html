@@ -125,6 +125,10 @@ body.po #qt{opacity:0!important}
 #boxt{color:#ffe7f1;font-size:1.05rem}
 #box-go{font:inherit;font-weight:700;color:#fff;background:rgba(255,105,170,.14);border:1px solid #ff7eb3;border-radius:999px;padding:13px 34px;cursor:pointer;display:none}
 @media(prefers-reduced-motion:reduce){#box{animation:none}#eyes canvas{transition:none}}
+#asc-h{position:relative;z-index:4;margin-top:max(18px,env(safe-area-inset-top));padding:0 16px;min-height:1.5em;text-align:center;font-size:clamp(1rem,4.4vw,1.6rem);color:#fff;text-shadow:0 0 14px rgba(255,105,170,.8)}
+#eyes{-webkit-mask-image:none!important;mask-image:none!important;border:1px solid #333}
+#eyes img{display:none}
+#eyes canvas{transition:none!important;opacity:1!important}
 #err{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#400;color:#fff;font:14px monospace;padding:10px;display:none}
 </style>
 </head>
@@ -139,7 +143,7 @@ body.po #qt{opacity:0!important}
 <div class="letter" id="gl"><p>Dear Prithika,</p><p>Happy Birthday! 🎂</p><p>May this year be as bright and beautiful as your smile.</p><p>May every wish you make today come true.</p><p>May you always be surrounded by people who value you, and by moments that make you laugh.</p><p>Keep shining, keep smiling.</p><p class="sign">With warm wishes ✦</p></div>
 <button class="btn" data-close="gift" style="margin-top:20px">Back</button></div></div>
 <div id="gal" class="pane"><div class="in" style="max-width:900px"><h2>Our photos</h2><p class="sm" id="gsm">Drag to spin the memories.</p><div class="stage" id="gst"><div class="ring" id="gring"></div></div><button class="btn" data-close="gal">Back</button></div></div>
-<div id="asc" role="dialog" aria-label="Introduction"><canvas id="asc-p"></canvas><div id="asc-art"><canvas id="asc-c"></canvas></div><div id="asc-box"><button id="box" aria-label="Open the surprise box"><i class="lid"></i><i class="body"></i></button><div id="eyes"><img id="eimg" alt="Her eyes"><canvas id="ecv" aria-hidden="true"></canvas></div><p id="boxt">One more surprise. Tap the box.</p><button id="box-go">Continue</button></div><div id="asc-b"><div id="asc-log"></div><button id="asc-btn">Open Your Surprise ❤️</button></div></div>
+<div id="asc" role="dialog" aria-label="Introduction"><canvas id="asc-p"></canvas><div id="asc-h" aria-live="polite"></div><div id="asc-art"><canvas id="asc-c"></canvas></div><div id="asc-box"><button id="box" aria-label="Open the surprise box"><i class="lid"></i><i class="body"></i></button><div id="eyes"><img id="eimg" alt="Her eyes"><canvas id="ecv" aria-hidden="true"></canvas></div><p id="boxt">One more surprise. Tap the box.</p><button id="box-go">Continue</button></div><div id="asc-b"><div id="asc-log"></div><button id="asc-btn">Open Your Surprise ❤️</button></div></div>
 <div id="intro" class="ui">
   <div id="lock" class="blk" style="display:none">
     <h1 class="shim">Something special is coming for Prithika</h1>
@@ -337,6 +341,8 @@ function runAscii(done){
   calm=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(window.devicePixelRatio||1,2),small=innerWidth<600,
   alive=true,raf=0,rt=0,fc=0,t0=performance.now(),G=null,ok=false,finished=false,glints=[],P=[],img=new Image();
  root.style.display='flex';PAUSE3D=true;
+ var head=$('asc-h'),hc=Array.from('When a techie guy falls in love 😍'),hi=0;head.textContent='';
+ var typer=setInterval(function(){if(hi>=hc.length){clearInterval(typer);return}head.textContent+=hc[hi++]},calm?1:55);
  // floating pink particles
  var spr=document.createElement('canvas');spr.width=spr.height=32;var sg=spr.getContext('2d'),gr=sg.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,200,225,1)');gr.addColorStop(.35,'rgba(255,105,170,.55)');gr.addColorStop(1,'rgba(255,105,170,0)');sg.fillStyle=gr;sg.fillRect(0,0,32,32);
  function sizeP(){pc.width=innerWidth;pc.height=innerHeight}sizeP();
@@ -348,9 +354,9 @@ function runAscii(done){
  var under=null;
  function build(){
   var aw=Math.max(120,art.clientWidth-20),ah=Math.max(120,art.clientHeight-12);cx.font='100px '+FONT;var ratio=cx.measureText('M').width/100||.6;
-  var ia=ok&&img.naturalHeight?img.naturalWidth/img.naturalHeight:1,max=small?9000:14000,fs=5,cw,ch,cols,rows;
+  var ia=ok&&img.naturalHeight?img.naturalWidth/img.naturalHeight:1,max=small?11000:16000,fs=4,cw,ch,cols,rows;
   for(;fs<=18;fs+=.5){cw=ratio*fs;ch=fs*1.1;rows=Math.floor(ah/ch);cols=Math.min(Math.floor(aw/cw),Math.floor(rows*ch*ia/cw));rows=Math.floor(cols*cw/(ia*ch));if(cols*rows<=max)break}
-  var W=cols*cw,H=rows*ch;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);cx.font=fs+'px '+FONT;cx.textBaseline='alphabetic';cx.clearRect(0,0,W,H);
+  var W=cols*cw,H=rows*ch;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);cx.font='bold '+fs*1.15+'px '+FONT;cx.textBaseline='alphabetic';cx.clearRect(0,0,W,H);
   under=null;var n=cols*rows,fade=new Float32Array(n),lum=new Float32Array(n),R=new Uint8Array(n),Gr=new Uint8Array(n),B=new Uint8Array(n);
   if(ok){var sc=document.createElement('canvas');sc.width=cols;sc.height=rows;var sx=sc.getContext('2d'),iw=img.naturalWidth,ih=img.naturalHeight;
    sx.drawImage(img,0,0,cols,rows);
@@ -369,13 +375,13 @@ function runAscii(done){
   var FIN=new Array(n),COL=new Array(n),start=new Float32Array(n),settle=new Float32Array(n),st=new Uint8Array(n),mx=0;
   for(var i=0;i<n;i++){var k=Math.max(0,Math.min(1,(lum[i]-lo)/(hi-lo)));k=Math.pow(k,.62);var idx=Math.floor(k*(RAMP.length-1));FIN[i]=k<.045?' ':RAMP[Math.max(1,idx)];
    if(ok){FIN[i]=fade[i]<.05?' ':RAMP[Math.max(6,Math.floor(Math.sqrt(lum[i])*(RAMP.length-1)))];
-    COL[i]='rgba('+Math.min(255,R[i]*1.25+18|0)+','+Math.min(255,Gr[i]*1.25+18|0)+','+Math.min(255,B[i]*1.25+18|0)+','+fade[i].toFixed(2)+')'}
+    COL[i]='rgba('+Math.min(255,R[i]*1.45+28|0)+','+Math.min(255,Gr[i]*1.45+28|0)+','+Math.min(255,B[i]*1.45+28|0)+','+fade[i].toFixed(2)+')'}
    else COL[i]='rgb(255,110,170)';
    var yy=(i/cols|0),xx=i%cols;settle[i]=calm?0:.9+(yy/rows)*3.1+Math.random()*.9+Math.abs(xx/cols-.5)*.5;start[i]=settle[i]-.55;mx=Math.max(mx,settle[i])}
   G={cols:cols,rows:rows,cw:cw,ch:ch,n:n,FIN:FIN,COL:COL,start:start,settle:settle,st:st,mx:mx,W:W,H:H,done:0};
  }
  function cell(i,c,col,photo){var x=(i%G.cols)*G.cw,y=((i/G.cols)|0)*G.ch;cx.clearRect(x,y,G.cw,G.ch);
-  if(photo&&under){cx.globalAlpha=.85;cx.drawImage(under,x*dpr,y*dpr,G.cw*dpr,G.ch*dpr,x,y,G.cw,G.ch);cx.globalAlpha=1}if(c!==' '){cx.fillStyle=col;cx.fillText(c,x,y+G.ch*.82)}}
+  if(photo&&under){cx.globalAlpha=.45;cx.drawImage(under,x*dpr,y*dpr,G.cw*dpr,G.ch*dpr,x,y,G.cw,G.ch);cx.globalAlpha=1}if(c!==' '){cx.fillStyle=col;cx.fillText(c,x,y+G.ch*.82)}}
  function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);fc++;drawP(now);if(!G)return;var t=(now-t0)/1000,flick=fc%3===0,doneN=0;
   for(var i=0;i<G.n;i++){var s=G.st[i];if(t<G.start[i])continue;
    if(t<G.settle[i]){if(flick||s!==1){cell(i,RAND[(Math.random()*RAND.length)|0],Math.random()<.5?'rgba(255,150,200,.85)':'rgba(255,255,255,.7)');G.st[i]=1}}
@@ -391,11 +397,26 @@ function runAscii(done){
   root.classList.add('out');done();setTimeout(function(){root.style.display='none';cv.width=cv.height=pc.width=pc.height=0;G=null;P=[]},1500)}
  btn.onclick=function(){removeEventListener('resize',rs);clearTimeout(rt);G=null;root.classList.add('boxed')};
  $('eimg').src=EYES_IMG;
- function drawEyes(){var c=$('ecv'),b=$('eyes'),w=b.clientWidth,h=b.clientHeight,x=c.getContext('2d'),im=$('eimg'),cols=Math.floor(w/5),rows=Math.floor(h/8),t=document.createElement('canvas');
-  c.width=w;c.height=h;t.width=cols;t.height=rows;var tx=t.getContext('2d');tx.drawImage(im,0,0,cols,rows);var d=tx.getImageData(0,0,cols,rows).data;x.font='8px '+FONT;x.textBaseline='top';
-  for(var i=0;i<cols*rows;i++){var l=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;x.fillStyle='rgb('+Math.min(255,d[i*4]*1.4|0)+','+Math.min(255,d[i*4+1]*1.4|0)+','+Math.min(255,d[i*4+2]*1.4|0)+')';x.fillText(RAMP[Math.max(4,Math.floor(Math.sqrt(l)*(RAMP.length-1)))],(i%cols)*w/cols,((i/cols)|0)*h/rows)}}
+ function drawEyes(){var c=$('ecv'),bx=$('eyes'),w=bx.clientWidth,h=bx.clientHeight,x=c.getContext('2d'),im=$('eimg'),
+   cell=Math.max(3.4,w/150),cols=Math.floor(w/cell),rows=Math.floor(h/(cell*1.2)),n=cols*rows,t=document.createElement('canvas');
+  c.width=w*dpr;c.height=h*dpr;t.width=cols;t.height=rows;var tx=t.getContext('2d');tx.drawImage(im,0,0,cols,rows);
+  var d=tx.getImageData(0,0,cols,rows).data,L=[],i;for(i=0;i<n;i++)L.push(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);
+  var so=L.slice().sort(function(a,b){return a-b});function q(f){return so[Math.floor(f*(n-1))]}
+  var cut=[q(.09),q(.2),q(.42),q(.7)],CH=['.',':','+','#','@'],TONE=['#444','#888','#c0c0c0','#eaeaea','#fff'];
+  var pts=L.map(function(v,i){var k=0;while(k<4&&v>cut[k])k++;return{k:k,x:(i%cols)*w/cols,y:((i/cols)|0)*h/rows,sx:Math.random()*w,sy:Math.random()*h,d:Math.random()*.8}});
+  var begin=performance.now();
+  function ease(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+  function draw(now){if(!alive)return;var s=calm?99:(now-begin)/1000,z=1+2.2*(ease((s-3.6)/1.6)-ease((s-7)/1.6)),m=ease((s-3.6)/1.6)-ease((s-7)/1.6),
+    fx=w/2+(w*.29-w/2)*m,fy=h/2+(h*.64-h/2)*m;
+   x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#000';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.scale(z,z);x.translate(-fx,-fy);
+   x.font='bold '+(cell*1.45)+'px '+FONT;x.textBaseline='top';
+   for(var k=0;k<5;k++){x.fillStyle=TONE[k];for(var i=0;i<n;i++){var p=pts[i];if(p.k!==k)continue;var e=ease((s-.8-p.d)/1.4),jx=p.sx,jy=p.sy;
+     if(e<1&&s<.8+p.d){jx=Math.random()*w;jy=Math.random()*h}
+     x.fillText(CH[k],jx+(p.x-jx)*e,jy+(p.y-jy)*e)}}
+   if(s<8.8)requestAnimationFrame(draw)}
+  requestAnimationFrame(draw)}
  $('box').onclick=function(){var bx=this;bx.onclick=null;bx.classList.add('open');setTimeout(function(){bx.style.display='none';$('eyes').style.display='block';$('boxt').textContent='Those eyes ✨';drawEyes();
-   setTimeout(function(){$('eyes').classList.add('real')},60);setTimeout(function(){$('box-go').style.display='block'},3200)},800)};
+   setTimeout(function(){$('box-go').style.display='block'},8800)},800)};
  $('box-go').onclick=finish;
  function go(){build();raf=requestAnimationFrame(frame)}
  var started=false;function start(){if(started)return;started=true;(document.fonts&&document.fonts.load?document.fonts.load("700 20px 'JetBrains Mono'").then(go,go):go())}
