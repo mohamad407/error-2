@@ -341,7 +341,7 @@ function runAscii(done){
   calm=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(window.devicePixelRatio||1,2),small=innerWidth<600,
   alive=true,raf=0,rt=0,fc=0,t0=performance.now(),G=null,ok=false,finished=false,glints=[],P=[],img=new Image();
  root.style.display='flex';PAUSE3D=true;
- var head=$('asc-h'),hc=Array.from('When a techie guy falls in love 😍'),hi=0;head.textContent='';
+ var head=$('asc-h'),hc=Array.from('When a techie guy falls…'),hi=0;head.textContent='';
  var typer=setInterval(function(){if(hi>=hc.length){clearInterval(typer);return}head.textContent+=hc[hi++]},calm?1:55);
  // floating pink particles
  var spr=document.createElement('canvas');spr.width=spr.height=32;var sg=spr.getContext('2d'),gr=sg.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,200,225,1)');gr.addColorStop(.35,'rgba(255,105,170,.55)');gr.addColorStop(1,'rgba(255,105,170,0)');sg.fillStyle=gr;sg.fillRect(0,0,32,32);
