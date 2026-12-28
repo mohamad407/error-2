@@ -100,7 +100,7 @@ body.po #qt{opacity:0!important}
 #asc.out{opacity:0;pointer-events:none}
 #asc-p{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #asc-art{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px 10px}
-#asc-c{position:static;inset:auto;z-index:auto;cursor:default;touch-action:auto;flex:none;filter:drop-shadow(0 0 18px rgba(255,255,255,.18))}
+#asc-c{position:static;inset:auto;z-index:auto;cursor:default;touch-action:auto;flex:none;background:#000;filter:drop-shadow(0 0 18px rgba(255,255,255,.18))}
 #asc-b{position:relative;z-index:2;padding:4px 16px calc(16px + env(safe-area-inset-bottom));text-align:center;min-height:112px;display:flex;flex-direction:column;align-items:center;gap:12px}
 #asc-log{font-size:.78rem;color:#8d8d8d;min-height:1.2em}
 #asc-btn{font-family:inherit;font-size:clamp(.95rem,3.4vw,1.1rem);font-weight:700;color:#fff;background:rgba(255,105,170,.14);border:1px solid #ff7eb3;border-radius:999px;padding:13px 30px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.2s;text-shadow:0 0 10px rgba(255,120,180,.9)}
@@ -348,7 +348,7 @@ function runAscii(done){
  function sizeP(){pc.width=innerWidth;pc.height=innerHeight}sizeP();
  for(var i=0;i<(small?38:70);i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:6+Math.random()*16,v:.15+Math.random()*.5,ph:Math.random()*6.28,a:.25+Math.random()*.6});
  function drawP(now){pcx.clearRect(0,0,pc.width,pc.height);pcx.globalCompositeOperation='lighter';
-  P.forEach(function(p){p.y-=p.v;p.x+=Math.sin(now/1500+p.ph)*.25;if(p.y<-30){p.y=pc.height+30;p.x=Math.random()*pc.width}pcx.globalAlpha=p.a*(.6+.4*Math.sin(now/700+p.ph));pcx.drawImage(spr,p.x-p.r,p.y-p.r,p.r*2,p.r*2)});pcx.globalAlpha=1}
+  P.forEach(function(p){p.y-=p.v;p.x+=Math.sin(now/1500+p.ph)*.25;if(p.y<-30){p.y=pc.height+30;p.x=Math.random()*pc.width}pcx.globalAlpha=p.a*.3*(.6+.4*Math.sin(now/700+p.ph));pcx.drawImage(spr,p.x-p.r,p.y-p.r,p.r*2,p.r*2)});pcx.globalAlpha=1}
  // build the character grid from the photo
  function mix(a,b,k){return a+(b-a)*k}
  var under=null;
@@ -377,7 +377,7 @@ function runAscii(done){
    if(ok){FIN[i]=fade[i]<.05?' ':RAMP[Math.max(6,Math.floor(Math.sqrt(lum[i])*(RAMP.length-1)))];
     var gc=Math.min(255,(lum[i]*255)*1.45+28|0);COL[i]='rgba('+gc+','+gc+','+gc+','+fade[i].toFixed(2)+')'}
    else COL[i]='#eaeaea';
-   var yy=(i/cols|0),xx=i%cols;settle[i]=calm?0:(.9+(yy/rows)*3.1+Math.random()*.9+Math.abs(xx/cols-.5)*.5)*2.4;start[i]=settle[i]-1.2;mx=Math.max(mx,settle[i])}
+   var yy=(i/cols|0),xx=i%cols;settle[i]=calm?0:(.9+(yy/rows)*3.1+Math.random()*.9+Math.abs(xx/cols-.5)*.5)*1.9;start[i]=settle[i]-1;mx=Math.max(mx,settle[i])}
   G={cols:cols,rows:rows,cw:cw,ch:ch,n:n,FIN:FIN,COL:COL,start:start,settle:settle,st:st,mx:mx,W:W,H:H,done:0};
  }
  function cell(i,c,col,photo){var x=(i%G.cols)*G.cw,y=((i/G.cols)|0)*G.ch;cx.clearRect(x,y,G.cw,G.ch);
