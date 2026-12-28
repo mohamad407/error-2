@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+z<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -130,6 +130,9 @@ body.po #qt{opacity:0!important}
 #eyes img{display:none}
 #eyes canvas{transition:none!important;opacity:1!important}
 #err{position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#400;color:#fff;font:14px monospace;padding:10px;display:none}
+.qw{display:inline-block;margin-right:.3em;opacity:0;transform:translateY(26px) scale(.85);filter:blur(10px);animation:qin .8s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes qin{60%{filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
+#asc-h.qfade{transition:opacity 1.1s;opacity:0}
 </style>
 </head>
 <body>
@@ -415,7 +418,7 @@ function runAscii(done){
      x.fillText(CH[k],jx+(p.x-jx)*e,jy+(p.y-jy)*e)}}
    if(s<8.8)requestAnimationFrame(draw)}
   requestAnimationFrame(draw)}
- $('box').onclick=function(){var bx=this;bx.onclick=null;bx.classList.add('open');var hd=$('asc-h'),qc=Array.from('There are so many things to code, yet I chose your eyes.'),qi=0;hd.textContent='';function reveal(){bx.style.display='none';$('eyes').style.display='block';$('boxt').textContent='Those eyes ✨';drawEyes();setTimeout(function(){$('box-go').style.display='block'},8800)}setTimeout(function(){$('boxt').textContent='';var ty=setInterval(function(){if(qi>=qc.length){clearInterval(ty);setTimeout(reveal,900);return}hd.textContent+=qc[qi++]},calm?1:55)},800)};
+ $('box').onclick=function(){var bx=this;bx.onclick=null;bx.classList.add('open');var hd=$('asc-h'),words='There are so many things to code, yet I chose your eyes.'.split(' ');hd.innerHTML='';hd.classList.remove('qfade');words.forEach(function(w,i){var sp=document.createElement('span');sp.className='qw';sp.textContent=w;sp.style.animationDelay=(calm?0:i*.32)+'s';hd.appendChild(sp)});function reveal(){bx.style.display='none';$('eyes').style.display='block';$('boxt').textContent='Those eyes ✨';drawEyes();setTimeout(function(){$('box-go').style.display='block'},8800)}setTimeout(function(){$('boxt').textContent='';var wait=calm?0:words.length*320+1600;setTimeout(function(){hd.classList.add('qfade');setTimeout(function(){reveal()},1000)},wait)},800)};
  $('box-go').onclick=finish;
  function go(){build();raf=requestAnimationFrame(frame)}
  var started=false;function start(){if(started)return;started=true;(document.fonts&&document.fonts.load?document.fonts.load("700 20px 'JetBrains Mono'").then(go,go):go())}
